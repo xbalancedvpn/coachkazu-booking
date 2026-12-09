@@ -196,7 +196,7 @@ async function repairConfirmedOrphanBookings(){
         contact:i.contact,
         participant_count:pc,
         coaching_type:i.coaching_type||`${pc} Player${pc>1?'s':''}`,
-        rate_mode:'standard',
+        rate_mode:/ • Promo$/.test(String(i.coaching_type||''))?'custom':'standard',
         rate_per_person:pc?amount/pc:amount,
         total_amount:amount,
         court_name:courtFromSource(i)||null,
@@ -256,7 +256,7 @@ async function loadInquiries(){
   if($('#attentionInquiries'))$('#attentionInquiries').textContent=String(rows.length);
   $('#inquiries').innerHTML=rows.length?rows.map(i=>{
     const meta=inquiryRequestMeta(i);
-    return `<article class="card"><div class="card-top"><div><h3>${esc(i.client_name)}</h3><div class="meta">${esc(i.preferred_date||'No date')} • ${i.start_hour==null?'No time':`${hour(i.start_hour)}–${hour(i.end_hour)}`}<br>${i.participant_count||1} player${Number(i.participant_count||1)>1?'s':''} • ${money(i.quoted_rate)} • ${esc(i.goal_focus||'General coaching')}<br><strong>Court:</strong> ${esc(courtFromSource(i)||'Not specified')}<br>${esc(i.contact||'No contact')}${meta.ref?`<br><span class="request-ref">Request ${esc(meta.ref)} • v${meta.version||1}</span>`:''}</div></div><span class="tag ${i.status==='new'?'new':''}">${esc(i.status)}</span></div><div class="card-actions"><button class="mini confirm" data-confirm="${i.id}">Confirm</button><button class="mini" data-wait="${i.id}">Mark Waiting</button><button class="mini" data-cancel="${i.id}">Cancel</button></div></article>`;
+    return `<article class="card"><div class="card-top"><div><h3>${esc(i.client_name)}</h3><div class="meta">${esc(i.preferred_date||'No date')} • ${i.start_hour==null?'No time':`${hour(i.start_hour)}–${hour(i.end_hour)}`}<br>${i.participant_count||1} player${Number(i.participant_count||1)>1?'s':''} • ${money(i.quoted_rate)}${/ • Promo$/.test(String(i.coaching_type||''))?' • Promo':''} • ${esc(i.goal_focus||'General coaching')}<br><strong>Court:</strong> ${esc(courtFromSource(i)||'Not specified')}<br>${esc(i.contact||'No contact')}${meta.ref?`<br><span class="request-ref">Request ${esc(meta.ref)} • v${meta.version||1}</span>`:''}</div></div><span class="tag ${i.status==='new'?'new':''}">${esc(i.status)}</span></div><div class="card-actions"><button class="mini confirm" data-confirm="${i.id}">Confirm</button><button class="mini" data-wait="${i.id}">Mark Waiting</button><button class="mini" data-cancel="${i.id}">Cancel</button></div></article>`;
   }).join(''):'<div class="empty">No pending inquiries.</div>';
   rows.forEach(i=>{
     document.querySelector(`[data-confirm="${i.id}"]`)?.addEventListener('click',()=>openConfirm(i));
@@ -323,7 +323,7 @@ async function confirmBooking(){
     const pc=Number(i.participant_count||participants?.length||1);
     const {data:b,error}=await db.from('bookings').insert({
       session_date:i.preferred_date,start_hour:i.start_hour,end_hour:i.end_hour,client_name:i.client_name,contact:i.contact,
-      participant_count:pc,coaching_type:i.coaching_type||`${pc} Player${pc>1?'s':''}`,rate_mode:'standard',
+      participant_count:pc,coaching_type:i.coaching_type||`${pc} Player${pc>1?'s':''}`,rate_mode:/ • Promo$/.test(String(i.coaching_type||''))?'custom':'standard',
       rate_per_person:pc?amount/pc:amount,total_amount:amount,court_name:courtFromSource(i)||null,
        court_paid_by_coach:newCourt.paid,court_paid_amount:newCourt.amount,court_charge_client:newCourt.charge,
       notes:$('#confirmNote').value.trim()||i.notes||null,status:'confirmed',session_status:'scheduled'
@@ -416,7 +416,7 @@ function bookingCard(b,todayMode=false,pastMode=false){
   const stateLabel=pastMode&&!done?'Past • Needs Completion':completedEarly?'Completed Early':(b.session_status||'scheduled');
   const cardClass=pastMode?' past-session-card':'';
   const stateClass=pastMode&&!done?' past-due':completedEarly?' completed-early':'';
-  return `<article class="card booking-card${cardClass}" id="booking-card-${b.id}"><div class="card-top"><div><h3>${esc(b.client_name)}</h3><div class="meta">${esc(b.session_date)} • ${hour(b.start_hour)}–${hour(b.end_hour)}<br>${b.participant_count} player${b.participant_count>1?'s':''} • ${money(total)}<br><strong>Court:</strong> ${esc(b.court_name||'Not specified')}<br>${esc(b.contact||'No contact')}</div></div><div class="tag-stack"><span class="tag${stateClass}">${esc(stateLabel)}</span><span class="tag payment ${payState.toLowerCase()}">${payState}${bal?` • ${money(bal)} due`:''}</span></div></div><div class="card-actions">${completionBtn}${paymentBtn}<button class="mini confirm-card" data-confirmation="${b.id}">Confirmation PNG</button><button class="mini danger" data-cancel-booking="${b.id}">Cancel Booking</button></div></article>`;
+  return `<article class="card booking-card${cardClass}" id="booking-card-${b.id}"><div class="card-top"><div><h3>${esc(b.client_name)}</h3><div class="meta">${esc(b.session_date)} • ${hour(b.start_hour)}–${hour(b.end_hour)}<br>${b.participant_count} player${b.participant_count>1?'s':''} • ${money(total)}${/ • Promo$/.test(String(b.coaching_type||''))?' • Promo':''}<br><strong>Court:</strong> ${esc(b.court_name||'Not specified')}<br>${esc(b.contact||'No contact')}</div></div><div class="tag-stack"><span class="tag${stateClass}">${esc(stateLabel)}</span><span class="tag payment ${payState.toLowerCase()}">${payState}${bal?` • ${money(bal)} due`:''}</span></div></div><div class="card-actions">${completionBtn}${paymentBtn}<button class="mini confirm-card" data-confirmation="${b.id}">Confirmation PNG</button><button class="mini danger" data-cancel-booking="${b.id}">Cancel Booking</button></div></article>`;
 }
 function renderBookings(upcoming,todays,pastPending=[]){
   $('#todayBookings').innerHTML=todays.length?todays.map(b=>bookingCard(b,true,false)).join(''):'<div class="empty">No coaching sessions need attention today.</div>';

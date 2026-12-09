@@ -978,3 +978,25 @@ linear-gradient(145deg,#121212,#080808);border:1px solid rgba(245,179,1,.18);box
   #coach .coach-copy>.eyebrow:after{width:48px}
   #coach .coach-credentials span{font-size:10.5px!important}
 }
+
+/* Limited-time coaching promo: public hero and request card only. */
+.booking-promo[hidden],.kazu-promo-hero-link[hidden]{display:none!important}
+.kazu-promo-hero-link{display:flex;align-items:center;gap:12px;max-width:440px;margin:16px 0;padding:12px 14px;border:1px solid #ffbf00;border-radius:13px;background:rgba(12,12,12,.9);color:white;text-decoration:none;transition:transform .2s,background .2s}
+.kazu-promo-hero-link:hover{transform:translateY(-2px);background:#211a0b}
+.kazu-promo-hero-link:focus-visible{outline:2px solid #ffbf00;outline-offset:4px}
+.kazu-promo-star{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:10px;background:linear-gradient(135deg,#ffd32a,#ff8000);color:#111;font-size:23px}
+.kazu-promo-hero-link strong,.kazu-promo-hero-link small{display:block}
+.kazu-promo-hero-link strong{font-size:12px;font-weight:900;letter-spacing:.04em;color:#ffbf00}
+.kazu-promo-hero-link small{margin-top:4px;font-size:12px;color:#ddd;line-height:1.4}
+.kazu-promo-hero-link b{color:#ffbf00}
+.kazu-promo-hero-link del{color:#aaa}
+.kazu-promo-arrow{margin-left:auto;color:#ffbf00;font-size:23px;font-weight:900}
+.booking-promo{background:#1c190f;border:1px solid #66501f;border-radius:13px;padding:13px 14px;margin:0 0 14px;color:#fff}
+.booking-promo.is-applied{border-color:#ffbf00}
+.booking-promo-option{display:flex;align-items:center;gap:10px;cursor:pointer;color:#ffbf00;font-weight:900;font-size:13px;letter-spacing:.025em}
+.booking-promo-option input{appearance:auto;accent-color:#ffbf00;width:19px;height:19px;flex:0 0 19px;margin:0;cursor:pointer}
+.booking-promo-prices{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:9px 0 4px}
+.booking-promo-prices del{font-size:14px;color:#aaa}
+.booking-promo-prices strong{font-size:23px;color:#ffbf00;font-weight:900}
+.booking-promo small{font-size:12px;color:#bdb9aa;line-height:1.45}
+.request-summary .promo-applied{display:block;color:#86c99a;margin-top:7px;font-size:12px;font-weight:700}

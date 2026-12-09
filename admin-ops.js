@@ -229,7 +229,7 @@ async function openConfirmationCard(id){
       ctx.fillText(String(value),970,yPosition,485);
       ctx.textAlign='left';
     }
-    amountRow('COACHING FEE',pngMoney(coachingFee),930);
+    amountRow(/ • Promo$/.test(String(b.coaching_type||''))&&coachingFee===(500+(Number(b.participant_count||1)-1)*200)*(Number(b.end_hour)-Number(b.start_hour))?'COACHING FEE (PROMO)':'COACHING FEE',pngMoney(coachingFee),930);
     amountRow('COURT RENTAL',courtDisplay,980);
     ctx.strokeStyle='#363636';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(110,1004);ctx.lineTo(970,1004);ctx.stroke();
     amountRow('TOTAL AMOUNT DUE',pngMoney(totalDue),1053,true);

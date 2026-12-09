@@ -1,5 +1,7 @@
 (() => {
   const CONFIG={supabaseUrl:'https://vqtrpvtedhhekdrmktgq.supabase.co',supabaseKey:'sb_publishable_Ywa22K1DwZfDHMDwXDYU6A_dRvRUHjo',facebook:'https://www.facebook.com/kazerguzmann',startHour:10,endHour:23,baseRate:700,additionalPlayerRate:200,maxPlayers:12};
+  // Set enabled to false to remove both the homepage ad and booking checkbox.
+  const PROMO={enabled:true,rate:500};
   const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
   const pad=n=>String(n).padStart(2,'0');
   const keyDate=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -38,9 +40,12 @@
     if(!dateInput.value)dateInput.value=keyDate(today);
   }
 
+  function promoApplied(){return PROMO.enabled && $('#promoCheck')?.checked===true}
+  function promoDiscount(){return promoApplied()?(CONFIG.baseRate-PROMO.rate)*durationHours():0}
+  function syncPromo(){const box=$('#bookingPromo'),check=$('#promoCheck'),ad=$('#promoHeroLink');if(ad)ad.hidden=!PROMO.enabled;if(!box||!check)return;box.hidden=!PROMO.enabled;if(!PROMO.enabled)check.checked=false;box.classList.toggle('is-applied',promoApplied())}
   function rateFor(count){
     const n=Math.max(1,Math.min(CONFIG.maxPlayers,Number(count)||1));
-    return CONFIG.baseRate+((n-1)*CONFIG.additionalPlayerRate);
+    return (promoApplied()?PROMO.rate:CONFIG.baseRate)+((n-1)*CONFIG.additionalPlayerRate);
   }
   function hourlyRate(){return rateFor(Number(players.value))}
   function durationHours(){return selectedStart!==null&&selectedEnd!==null?selectedEnd-selectedStart:0}
@@ -108,7 +113,7 @@
 
   function requestSignature(){
     const f=getForm();
-    return JSON.stringify([f.name,f.contact,f.date,f.start,f.end,f.players,f.court,f.goal]);
+    return JSON.stringify([f.name,f.contact,f.date,f.start,f.end,f.players,f.court,f.goal,promoApplied()]);
   }
 
   function chooseHour(h){
@@ -301,7 +306,7 @@ Time: ${hourName(f.start)} - ${hourName(f.end)}
 Duration: ${f.duration} hour${f.duration>1?'s':''}
 Pax: ${f.players}
 Hourly Coaching Rate: ₱${hourlyRate().toLocaleString('en-PH')}
-Estimated Coaching Fee: ₱${totalFee().toLocaleString('en-PH')}
+Estimated Coaching Fee: ₱${totalFee().toLocaleString('en-PH')}${promoApplied()?`\nPromo Applied: ₱${promoDiscount().toLocaleString('en-PH')} savings`:''}
 Court: ${f.court||'Not selected'}
 Goal: ${f.goal||'General coaching'}
 Court Fee: Not included
@@ -325,7 +330,8 @@ Please confirm if this schedule is available. Thank you!`;
     if(f.court)parts.push(`Court: ${f.court}`);
     parts.push(`₱${hourlyRate().toLocaleString('en-PH')}/hr`);
     if(f.duration>0)parts.push(`₱${totalFee().toLocaleString('en-PH')} total`);
-    summary.innerHTML=`<strong>Current request</strong><br>${parts.join(' • ')}`;
+    syncPromo();
+    summary.innerHTML=`<strong>Current request</strong><br>${parts.join(' • ')}${promoApplied()&&f.duration>0?`<span class="promo-applied">✓ Promo applied — You saved ₱${promoDiscount().toLocaleString('en-PH')}</span>`:''}`;
   }
 
   async function copyText(text){
@@ -396,7 +402,7 @@ Please confirm if this schedule is available. Thank you!`;
           p_start_hour:f.start,
           p_end_hour:f.end,
           p_participant_count:f.players,
-          p_coaching_type:`${type} • ${f.duration} Hour${f.duration>1?'s':''}`,
+          p_coaching_type:`${type} • ${f.duration} Hour${f.duration>1?'s':''}${promoApplied()?' • Promo':''}`,
           p_quoted_rate:totalFee(),
           p_source_text:text,
           p_goal_focus:f.goal||null,
@@ -429,6 +435,7 @@ Please confirm if this schedule is available. Thank you!`;
     pendingRequestRef=null;requestVersion=0;hasSubmitted=false;submittedSignature=null;
     selectedStart=null;selectedEnd=null;
     $('#name').value='';$('#contact').value='';$('#players').value='1';$('#court').value='';$('#courtOther').value='';$('#courtOtherWrap').style.display='none';$('#goal').selectedIndex=0;
+    if($('#promoCheck'))$('#promoCheck').checked=false;
     renderSlots();updateSummary();
     status.className='status ok';
     status.textContent='New request started. Choose your preferred date and available hours.';
@@ -440,6 +447,7 @@ Please confirm if this schedule is available. Thank you!`;
     nav();buildPlayerOptions();minDate();renderSlots();
     dateInput.addEventListener('change',()=>{resetSubmittedRequest();loadAvailability()});
     players.addEventListener('change',()=>{resetSubmittedRequest();updateSummary()});
+    $('#promoCheck')?.addEventListener('change',()=>{resetSubmittedRequest();updateSummary()});
     $('#court').addEventListener('change',()=>{const other=$('#court').value==='OTHERS';$('#courtOtherWrap').style.display=other?'block':'none';if(!other)$('#courtOther').value='';resetSubmittedRequest();updateSummary()});
     $('#courtOther').addEventListener('input',()=>{resetSubmittedRequest();updateSummary()});
     ['name','contact','goal'].forEach(id=>$('#'+id).addEventListener('input',()=>{resetSubmittedRequest();updateSummary()}));
