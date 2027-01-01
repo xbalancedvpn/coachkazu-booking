@@ -78,9 +78,11 @@
   }
 }
 </style>
+<link rel="stylesheet" href="kazu-ui.css?v=1">
+<script src="kazu-ui.js?v=1"></script>
 </head>
 <body>
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status"></div>
 <section id="loginView" class="auth"><div class="auth-card"><div class="auth-brand-stage"><div class="auth-brand-lines"></div><img src="assets/coach-kazu-main.webp?v=3" alt="Coach Kazu main logo" class="auth-logo"><div class="auth-admin-label"><span></span><b>COACH ADMIN</b><span></span></div></div><h1>Manage your coaching.</h1><p>Sign in with your Coach Kazu admin account.</p><form id="loginForm"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Sign In</button></form><small id="loginError"></small><a href="index.html" class="back">← Back to public site</a></div></section>
 <section id="adminView" class="hidden"><header class="top"><div class="admin-head-actions"><button id="adminMenuBtn" class="admin-menu-btn" type="button" aria-label="Open admin menu" aria-expanded="false">☰</button><a class="admin-top-brand" href="index.html" aria-label="Coach Kazu home"><img class="admin-brand-wordmark" src="assets/coach-kazu-wordmark.webp?v=3" alt="Coach Kazu"><img class="admin-brand-icon" src="assets/coach-kazu-favicon.webp?v=3" alt="" aria-hidden="true"></a></div><div class="admin-head-actions"><button id="shareBookingLinkBtn" class="admin-quick-btn" type="button" aria-label="Share fresh booking link" title="Share Booking Link">🔗</button><button id="quickWeeklyScheduleBtn" class="admin-quick-btn" type="button" aria-label="Generate weekly availability" title="Weekly Availability">🗓️</button><div id="adminNotifyWrap" class="admin-notify-wrap"><button id="adminNotifyBtn" class="admin-notify-btn" type="button" aria-label="Notifications">🔔<span id="adminNotifyBadge" class="admin-notify-badge hidden-badge">0</span></button><div id="adminNotifyPanel" class="admin-notify-panel"><div id="adminNotifyList"><div class="notify-empty">Loading notifications…</div></div></div></div><span id="adminEmail"></span><button id="logoutBtn" class="ghost">Sign out</button></div></header><div id="adminNavBackdrop" class="admin-nav-backdrop"></div><aside id="adminNav" class="admin-nav"><h3>Admin Menu</h3><a href="#dashboardSection">Dashboard</a><div class="admin-nav-group">Operations</div><a href="#todaySection">Today's Sessions</a><a href="#inquiriesSection">Booking Inquiries</a><a href="#bookingsSection">Upcoming Bookings</a><a href="#pastSessionsSection">Past Sessions</a><a id="adminManualBookingLink" href="#bookingsSection">+ Manual Booking</a><a href="#paymentFollowupSection">Payment Follow-up</a><a href="#completedSessionsSection">Completed Sessions</a><a href="#scheduleSection">Schedule</a><div class="admin-nav-group">Clients</div><a href="#clientsSection">Client Profiles</a><div class="admin-nav-group">Finance</div><a href="#reportsSection">Income & Collection</a><div class="admin-nav-group">Public Content</div><a href="#weeklyScheduleSection">Weekly Availability</a><a href="#achievementsAdminSection">Achievements</a><a href="#realTrophiesAdminSection">Real Trophies</a><a href="#mediaSection">Carousel & Testimonials</a><div class="admin-nav-logout-wrap"><button id="logoutNavBtn" class="admin-nav-logout" type="button">Sign out</button></div></aside><main class="wrap">
 <section class="hero" id="dashboardSection"><div><span class="eyebrow">DASHBOARD</span><h1>Coach Kazu Command Center</h1><p>Bookings, coaching sessions, collections, player progress and public content — all in one place.</p></div><button id="refreshBtn" class="primary">Refresh</button></section>
@@ -298,17 +300,17 @@
 <dialog id="blockReasonDialog"><div class="dialog-card"><button class="x" id="closeBlockReason" type="button">×</button><span class="eyebrow">COACH SCHEDULE</span><h2 id="blockReasonTitle">Block This Hour</h2><div id="blockReasonTime" class="confirm-meta"></div><label>Reason<select id="blockReason"><option value="Coach Unavailable">Coach Unavailable</option><option value="Training">Training</option><option value="Tournament">Tournament</option><option value="Personal Schedule">Personal Schedule</option><option value="Rest Day">Rest Day</option><option value="Other">Other</option></select></label><label id="blockReasonOtherWrap" style="display:none">Other reason<input id="blockReasonOther" type="text" maxlength="80" placeholder="Short reason"></label><label class="block-public-toggle"><input id="blockReasonPublic" type="checkbox" checked> Show this reason publicly (no private details)</label><div class="dialog-actions"><button id="cancelBlockReason" class="ghost" type="button">Cancel</button><button id="saveBlockReason" class="primary" type="button">Block Hour</button></div></div></dialog>
 <dialog id="weeklyScheduleDialog" class="weekly-card-dialog"><div class="dialog-card weekly-card-wrap"><button class="x" id="closeWeeklySchedule" type="button">×</button><span class="eyebrow">PUBLIC SCHEDULE</span><h2>Weekly Availability Card</h2><canvas id="weeklyScheduleCanvas" class="weekly-card-preview" width="1800" height="1350"></canvas><div class="weekly-card-actions"><button id="saveWeeklySchedule" class="save" type="button">Save PNG</button><button id="shareWeeklySchedule" class="share" type="button">Share to Messenger / Apps</button><button id="closeWeeklyScheduleBottom" class="close" type="button">Close</button></div></div></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="admin-kazu.js?v=44"></script>
-<script src="admin-edit-booking.js?v=1"></script>
-<script src="progress-card.js?v=17"></script>
-<script src="weekly-schedule.js?v=20"></script>
-<script src="post-session.js?v=3"></script>
-<script src="admin-media.js?v=3"></script>
-<script src="achievements-admin.js?v=2"></script>
-<script src="real-trophies-admin.js?v=1"></script>
-<script src="admin-ops.js?v=31"></script>
-<script src="coach-kazu-date-picker.js?v=1"></script>
-<script src="court-payment.js?v=2"></script>
+<script src="admin-kazu.js?v=45"></script>
+<script src="admin-edit-booking.js?v=2"></script>
+<script src="progress-card.js?v=18"></script>
+<script src="weekly-schedule.js?v=21"></script>
+<script src="post-session.js?v=4"></script>
+<script src="admin-media.js?v=4"></script>
+<script src="achievements-admin.js?v=3"></script>
+<script src="real-trophies-admin.js?v=2"></script>
+<script src="admin-ops.js?v=32"></script>
+<script src="coach-kazu-date-picker.js?v=2"></script>
+<script src="court-payment.js?v=3"></script>
 
 <script>
 (function(){

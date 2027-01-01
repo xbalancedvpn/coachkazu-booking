@@ -438,7 +438,7 @@ async function setSessionStatus(b,status){
     const message=early
       ? `This session is scheduled for ${b.session_date} • ${hour(b.start_hour)}–${hour(b.end_hour)}. Marking it completed early will count the coaching fee as Earned Income even though the scheduled session has not ended yet. Continue?`
       : `Mark ${b.client_name}'s session as completed?`;
-    if(!confirm(message))return;
+    if(!await KazuUI.ask(message,early?'Complete early':'Mark completed','Go back',[['Client',b.client_name],['Date',b.session_date]],'warning'))return;
   }
   if(location.hash)history.replaceState(null,'',location.pathname+location.search);
   const {error}=await db.from('bookings').update({session_status:status,session_closed_at:status==='completed'?new Date().toISOString():null}).eq('id',b.id);
@@ -947,7 +947,10 @@ function wireManualBooking(){
 }
 wireManualBooking();
 
-async function cancelBooking(b){if(!confirm(`Cancel booking for ${b.client_name}?`))return;const {error}=await db.from('bookings').update({status:'cancelled',session_status:'cancelled',cancelled_at:new Date().toISOString()}).eq('id',b.id);if(error)return toast(error.message);await db.from('schedule_slots').delete().eq('booking_id',b.id);toast('Booking cancelled and hours reopened.');await loadAll();window.dispatchEvent(new CustomEvent('coach:data-changed',{detail:{type:'booking-cancelled',bookingId:b.id}}))}
+async function cancelBooking(b){if(!await KazuUI.ask('This will cancel the scheduled session.', 'Cancel booking', 'Keep booking', [
+    ['Client',b.client_name],['Date',b.session_date],['Time',hour(b.start_hour)+' – '+hour(b.end_hour)],
+    ['Court',b.court_name],['Session total',money(clientDue(b))]
+  ]))return;const {error}=await db.from('bookings').update({status:'cancelled',session_status:'cancelled',cancelled_at:new Date().toISOString()}).eq('id',b.id);if(error)return toast(error.message);await db.from('schedule_slots').delete().eq('booking_id',b.id);toast('Booking cancelled and hours reopened.');await loadAll();window.dispatchEvent(new CustomEvent('coach:data-changed',{detail:{type:'booking-cancelled',bookingId:b.id}}))}
 let pendingBlockSlot = null;
   let blockMode = 'single';
   let blockRangeStart = null;
@@ -1138,7 +1141,7 @@ let pendingBlockSlot = null;
   }
   async function toggleSlot(date, h, row) {
     if (row?.status === 'unavailable') {
-      if (blockMode === 'multiple' && !confirm(`Reopen ${hour(h)} – ${hour(h + 1)}?`)) return;
+      if (blockMode === 'multiple' && !await KazuUI.ask(`Make ${date} • ${hour(h)} – ${hour(h + 1)} available again?`,'Reopen slot','Keep blocked',[],'warning')) return;
       const {error} = await db.from('schedule_slots').delete().eq('id', row.id);
       if (error) return toast(error.message);
       toast(`${hour(h)} reopened.`);

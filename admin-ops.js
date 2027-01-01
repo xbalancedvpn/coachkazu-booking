@@ -6,7 +6,7 @@ const money=n=>'₱'+Number(n||0).toLocaleString('en-PH',{maximumFractionDigits:
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const hour=h=>`${h%12||12}:00 ${h<12?'AM':'PM'}`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(msg){const t=$('#toast');if(!t)return alert(msg);t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+function toast(msg){const t=$('#toast');if(!t)return KazuUI.notice(msg);t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
 function freshBookingLink(){
   const u=new URL('./',location.href);
   u.search='';
@@ -343,7 +343,7 @@ async function saveEditedTip(){
  catch(e){toast(e.message||'Update failed.')}finally{tipEditBusy=false;$('#tipEditSave').disabled=false;$('#removeTipBtn').disabled=false}
 }
 async function removeRecordedTip(){
- if(tipEditBusy)return;const r=reportTipRows.find(x=>x.id===tipEditRowId);if(!r||!confirm('Remove tip for '+r.client_name+'?'))return;
+ if(tipEditBusy)return;const r=reportTipRows.find(x=>x.id===tipEditRowId);if(!r||!await KazuUI.ask('Remove tip for '+r.client_name+'?', 'Remove tip', 'Keep tip'))return;
  tipEditBusy=true;$('#tipEditSave').disabled=true;$('#removeTipBtn').disabled=true;
  try{const req=Number(r.amount||0)>0?db.from('booking_payments').update({tip_amount:0,tip_payment_method:null,tip_received_at:null}).eq('id',r.id).select('id'):db.from('booking_payments').delete().eq('id',r.id).select('id');const {data,error}=await req;if(error)throw error;if(!data?.length)throw Error('Removal failed.');$('#tipEditDialog').close();toast('Tip removed.');window.dispatchEvent(new CustomEvent('coach:data-changed',{detail:{type:'tip',bookingId:r.booking_id}}))}
  catch(e){toast(e.message||'Removal failed.')}finally{tipEditBusy=false;$('#tipEditSave').disabled=false;$('#removeTipBtn').disabled=false}

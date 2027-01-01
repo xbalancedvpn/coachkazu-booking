@@ -3,7 +3,7 @@ const URL='https://vqtrpvtedhhekdrmktgq.supabase.co',KEY='sb_publishable_Ywa22K1
 const db=window.coachKazuDb||(window.coachKazuDb=window.supabase.createClient(URL,KEY)),$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let rows=[],removeCoverOnSave=false,coverPreviewUrl=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toast=msg=>{const t=$('#toast');if(!t)return alert(msg);t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)};
+const toast=msg=>{const t=$('#toast');if(!t)return KazuUI.notice(msg);t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)};
 const niceDate=s=>{if(!s)return'';try{return new Date(s+'T12:00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})}catch{return s}};
 const publicUrl=path=>path?db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl:'';
 const placements=['Champion','1st Runner-Up','2nd Runner-Up','Other'];
@@ -87,7 +87,7 @@ function renderGalleryManager(x){
 }
 async function removeGalleryPhoto(eventId,mediaId){
  const x=rows.find(r=>r.id===eventId),m=x?.media?.find(v=>v.id===mediaId);if(!m)return;
- if(!confirm('Remove this gallery photo?'))return;
+ if(!await KazuUI.ask('Remove this gallery photo?', 'Remove photo', 'Keep photo'))return;
  const {error}=await db.from('achievement_media').delete().eq('id',mediaId);if(error)return toast(error.message);
  if(m.storage_path)await db.storage.from(BUCKET).remove([m.storage_path]);
  x.media=x.media.filter(v=>v.id!==mediaId);renderGalleryManager(x);toast('Gallery photo removed.');
@@ -218,7 +218,7 @@ async function move(id,dir){
  toast('Achievement order updated.');load();
 }
 async function removeEvent(id){
- const x=rows.find(r=>r.id===id);if(!x||!confirm('Delete this achievement event, its results, photos and video links?'))return;
+ const x=rows.find(r=>r.id===id);if(!x||!await KazuUI.ask('Delete this achievement event, its results, photos and video links?', 'Delete event', 'Keep event'))return;
  const paths=[x.storage_path,...(x.media||[]).filter(m=>m.media_type==='photo').map(m=>m.storage_path)].filter(Boolean);
  const {error}=await db.from('achievements').delete().eq('id',id);if(error)return toast(error.message);
  if(paths.length)await db.storage.from(BUCKET).remove(paths);

@@ -6,7 +6,7 @@ let rows=[],editing=null,removeMain=false,coverPreview=null,mainPreview=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const niceDate=s=>{if(!s)return'';try{return new Date(s+'T12:00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})}catch{return s}};
 const url=p=>p?db.storage.from(BUCKET).getPublicUrl(p).data.publicUrl:'';
-function toast(m){const t=$('#toast');if(!t)return alert(m);t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+function toast(m){const t=$('#toast');if(!t)return KazuUI.notice(m);t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
 function valid(f){if(!f)return true;if(!['image/jpeg','image/png'].includes(f.type)){toast('JPG/JPEG or PNG images only.');return false}if(f.size>MAX){toast('Each photo must be 5 MB or smaller.');return false}return true}
 function ext(f){return (f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg'}
 async function upload(f,prefix){if(!valid(f))throw new Error('Invalid image file.');const path=prefix+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext(f);const r=await db.storage.from(BUCKET).upload(path,f,{cacheControl:'3600',upsert:false});if(r.error)throw r.error;return path}
@@ -75,7 +75,7 @@ async function saveCover(){
  }catch(e){toast(e.message||'Could not upload section cover.')}finally{btn.disabled=false;btn.textContent=old}
 }
 async function clearCover(){
- if(!confirm('Remove the THE REAL TROPHIES section cover photo?'))return;
+ if(!await KazuUI.ask('Remove the Real Trophies section cover photo?', 'Remove cover', 'Keep cover'))return;
  const cur=await db.from('real_trophies_settings').select('cover_storage_path').eq('id',1).maybeSingle();if(cur.error)return toast(cur.error.message);
  const u=await db.from('real_trophies_settings').update({cover_storage_path:null,updated_at:new Date().toISOString()}).eq('id',1);if(u.error)return toast(u.error.message);
  if(cur.data?.cover_storage_path)await db.storage.from(BUCKET).remove([cur.data.cover_storage_path]);toast('Section cover removed.');load();
@@ -109,8 +109,8 @@ function edit(id){
 }
 async function toggle(id,key){const x=rows.find(v=>v.id===id);if(!x)return;const u=await db.from('real_trophies').update({[key]:!x[key],updated_at:new Date().toISOString()}).eq('id',id);if(u.error)return toast(u.error.message);load()}
 async function move(id,dir){const i=rows.findIndex(x=>x.id===id),j=i+dir;if(i<0||j<0||j>=rows.length)return;const a=rows[i],b=rows[j],sa=Number(a.sort_order||i+1),sb=Number(b.sort_order||j+1);let u=await db.from('real_trophies').update({sort_order:sb}).eq('id',a.id);if(u.error)return toast(u.error.message);u=await db.from('real_trophies').update({sort_order:sa}).eq('id',b.id);if(u.error)return toast(u.error.message);load()}
-async function removeMedia(id){const m=editing?.media?.find(x=>x.id===id);if(!m||!confirm('Remove this additional photo?'))return;const d=await db.from('real_trophy_media').delete().eq('id',id);if(d.error)return toast(d.error.message);await db.storage.from(BUCKET).remove([m.storage_path]);toast('Photo removed.');await load();editing=rows.find(x=>x.id===editing.id);renderGallery(editing?.media||[])}
-async function remove(id){const x=rows.find(v=>v.id===id);if(!x||!confirm('Delete this student podium highlight and all of its photos?'))return;const paths=[x.cover_storage_path,...(x.media||[]).map(m=>m.storage_path)].filter(Boolean);const d=await db.from('real_trophies').delete().eq('id',id);if(d.error)return toast(d.error.message);if(paths.length)await db.storage.from(BUCKET).remove(paths);if(editing?.id===id)reset();toast('Podium highlight deleted.');load()}
+async function removeMedia(id){const m=editing?.media?.find(x=>x.id===id);if(!m||!await KazuUI.ask('Remove this additional photo?', 'Remove photo', 'Keep photo'))return;const d=await db.from('real_trophy_media').delete().eq('id',id);if(d.error)return toast(d.error.message);await db.storage.from(BUCKET).remove([m.storage_path]);toast('Photo removed.');await load();editing=rows.find(x=>x.id===editing.id);renderGallery(editing?.media||[])}
+async function remove(id){const x=rows.find(v=>v.id===id);if(!x||!await KazuUI.ask('Delete this student podium highlight and all of its photos?', 'Delete highlight', 'Keep highlight'))return;const paths=[x.cover_storage_path,...(x.media||[]).map(m=>m.storage_path)].filter(Boolean);const d=await db.from('real_trophies').delete().eq('id',id);if(d.error)return toast(d.error.message);if(paths.length)await db.storage.from(BUCKET).remove(paths);if(editing?.id===id)reset();toast('Podium highlight deleted.');load()}
 function init(){
  $('#realTrophyForm')?.addEventListener('submit',save);$('#realTrophyCancel')?.addEventListener('click',reset);$('#realTrophyRefresh')?.addEventListener('click',load);$('#realTrophyMainFile')?.addEventListener('change',()=>{removeMain=false;renderMain()});$('#realTrophyRemoveMain')?.addEventListener('click',()=>{removeMain=true;$('#realTrophyMainFile').value='';renderMain()});$('#realTrophySaveCover')?.addEventListener('click',saveCover);$('#realTrophyRemoveCover')?.addEventListener('click',clearCover);$('#realTrophySectionCoverFile')?.addEventListener('change',()=>renderCover(null));
  db.auth.onAuthStateChange((_,s)=>{if(s)setTimeout(load,120)});window.addEventListener('coach:admin-ready',()=>setTimeout(load,120));reset();db.auth.getSession().then(({data})=>{if(data.session)load()});

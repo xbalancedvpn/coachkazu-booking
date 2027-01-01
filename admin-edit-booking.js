@@ -56,8 +56,8 @@ function ensure(){
 }
 async function open(id){
   ensure();
-  const rb=await db.from('bookings').select('*').eq('id',id).maybeSingle();if(rb.error||!rb.data)return alert(rb.error?.message||'Booking not found.');
-  const b=rb.data,rp=await db.from('booking_payments').select('amount').eq('booking_id',id);if(rp.error)return alert(rp.error.message);
+  const rb=await db.from('bookings').select('*').eq('id',id).maybeSingle();if(rb.error||!rb.data)return KazuUI.notice(rb.error?.message||'Booking not found.');
+  const b=rb.data,rp=await db.from('booking_payments').select('amount').eq('booking_id',id);if(rp.error)return KazuUI.notice(rp.error.message);
   paid=(rp.data||[]).reduce((s,x)=>s+Number(x.amount||0),0)||Number(b.amount_paid||0);target=b;auto=b.rate_mode!=='custom';
   $('#editBookingMeta').textContent=b.client_name+' • '+b.session_date+' • '+hour(Number(b.start_hour))+'–'+hour(Number(b.end_hour));
   $('#editBookingDate').value=b.session_date;$('#editBookingPlayers').value=String(b.participant_count||1);

@@ -12,7 +12,7 @@ const hourName=h=>`${h%12||12}:00 ${h<12?'AM':'PM'}`;
 const hourRange=h=>`${hourName(h)} – ${hourName(h+1)}`;
 const dateLabel=d=>d.toLocaleDateString('en-PH',{month:'short',day:'numeric'});
 const rangeLabel=(a,b)=>`${a.toLocaleDateString('en-PH',{month:'long',day:'numeric'})} – ${b.toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'})}`;
-function toast(msg){const t=$('#toast');if(!t)return alert(msg);t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200)}
+function toast(msg){const t=$('#toast');if(!t)return KazuUI.notice(msg);t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200)}
 function rounded(ctx,x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else{ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r)}ctx.closePath()}
 const brandImageCache=new Map();
 function loadBrandImage(src){if(brandImageCache.has(src))return brandImageCache.get(src);const p=new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Could not load branding asset.'));img.src=src});brandImageCache.set(src,p);return p}

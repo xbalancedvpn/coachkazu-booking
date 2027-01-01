@@ -27,6 +27,7 @@
     if(dlg)return dlg;
     dlg=document.createElement('dialog');
     dlg.id='kazuDatePickerDialog';
+    dlg.setAttribute('aria-labelledby','kazuDateTitle');
     dlg.className='kazu-date-dialog';
     dlg.innerHTML=
       '<div class="kazu-date-card">'+
@@ -101,6 +102,7 @@
       btn.setAttribute('aria-label',d.toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric',year:'numeric'}));
       if(d.getTime()===today.getTime())btn.classList.add('today');
       if(selected&&ymd(selected)===ymd(d))btn.classList.add('selected');
+      btn.setAttribute('aria-pressed',String(btn.classList.contains('selected')));
       if(!allowed(d)){
         btn.disabled=true;
         btn.classList.add('disabled');

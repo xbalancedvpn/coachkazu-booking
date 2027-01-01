@@ -6,7 +6,7 @@ let active=null,participants=[],drafts=new Map(),selectedClientId=null,paidBefor
 const money=n=>'₱'+Number(n||0).toLocaleString('en-PH');
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const hour=h=>`${h%12||12}:00 ${h<12?'AM':'PM'}`;
-function toast(msg){const t=$('#toast');if(!t)return alert(msg);t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200)}
+function toast(msg){const t=$('#toast');if(!t)return KazuUI.notice(msg);t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200)}
 function resetSkillButtons(){document.querySelectorAll('#postSkillFields [data-score]').forEach(b=>b.classList.remove('active'))}
 function readCurrentDraft(){if(!selectedClientId)return;const note=$('#postProgressNote').value.trim();const scores={};skills.forEach(([k])=>{const x=document.querySelector(`#postSkillFields [data-skill="${k}"].active`);if(x)scores[k]=Number(x.dataset.score)});const has=note||Object.keys(scores).length;if(has)drafts.set(selectedClientId,{client_id:selectedClientId,scores,note});else drafts.delete(selectedClientId);renderDraftStatus()}
 function loadDraft(id){selectedClientId=id;resetSkillButtons();$('#postProgressNote').value='';const d=drafts.get(id);if(d){for(const [k,v] of Object.entries(d.scores||{}))document.querySelector(`#postSkillFields [data-skill="${k}"][data-score="${v}"]`)?.classList.add('active');$('#postProgressNote').value=d.note||''}renderDraftStatus()}

@@ -10,7 +10,7 @@
   function peso(v) { return '₱' + (Number(v) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function notify(message) {
     var toast = byId('toast');
-    if (!toast) { window.alert(message); return; }
+    if (!toast) { KazuUI.notice(message); return; }
     toast.textContent = message;
     toast.classList.add('show');
     setTimeout(function () { toast.classList.remove('show'); }, 3100);

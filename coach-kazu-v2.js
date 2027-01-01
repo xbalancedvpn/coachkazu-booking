@@ -367,11 +367,11 @@ Please confirm if this schedule is available. Thank you!`;
 
   function validate(){
     const f=getForm();
-    if(f.players<1||f.players>CONFIG.maxPlayers){alert(`Maximum ${CONFIG.maxPlayers} players per session.`);return false}
-    if(!splitName(f.name)){alert('Please enter the booking name (first name and last name).');$('#name').focus();return false}
-    if(!f.court){alert('Please select a court. If you choose Others, enter the court name.');(f.courtChoice==='OTHERS'?$('#courtOther'):$('#court')).focus();return false}
-    if(f.duration<1){alert('Please select at least one available hour.');return false}
-    if(!selectedRangeAvailable()){alert('One or more selected hours are no longer available. Please choose another time range.');return false}
+    if(f.players<1||f.players>CONFIG.maxPlayers){KazuUI.invalid(players,`Maximum ${CONFIG.maxPlayers} players per session.`);return false}
+    if(!splitName(f.name)){KazuUI.invalid($('#name'),'Please enter the booking name (first name and last name).');return false}
+    if(!f.court){KazuUI.invalid((f.courtChoice==='OTHERS'?$('#courtOther'):$('#court')),'Please select a court. If you choose Others, enter the court name.');return false}
+    if(f.duration<1){KazuUI.invalid(slots,'Please select at least one available hour.');return false}
+    if(!selectedRangeAvailable()){KazuUI.invalid(slots,'One or more selected hours are no longer available. Please choose another time range.');return false}
     return true;
   }
 
@@ -405,7 +405,7 @@ Please confirm if this schedule is available. Thank you!`;
     ensureRequestRef();
     const nextVersion=updating?requestVersion+1:1;
     const f=getForm(),text=message(nextVersion),btn=$('#sendRequest');
-    btn.disabled=true;btn.textContent=updating?'Updating…':'Sending…';
+    btn.setAttribute('aria-busy','true');btn.disabled=true;btn.textContent=updating?'Updating…':'Sending…';
     let sent=false;
 
     if(db){
@@ -429,6 +429,7 @@ Please confirm if this schedule is available. Thank you!`;
       }catch(e){console.warn(e)}
     }
 
+    btn.removeAttribute('aria-busy');
     if(sent){
       requestVersion=nextVersion;
       hasSubmitted=true;
@@ -438,6 +439,7 @@ Please confirm if this schedule is available. Thank you!`;
         ? 'Request updated and sent to Coach Kazu Admin. The latest version will be used for review.'
         : 'Request sent to Coach Kazu Admin. Your schedule is subject to confirmation.';
       setRequestButtonState(updating?'updated':'sent');
+      KazuUI.notice(status.textContent,true);
     }else{
       status.className='status warn';
       status.textContent=`Could not ${updating?'update':'send'} this request. Please try again, or use Copy & Open Messenger.`;
