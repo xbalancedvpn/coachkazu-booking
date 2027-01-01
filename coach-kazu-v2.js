@@ -1,7 +1,11 @@
 (() => {
   const CONFIG={supabaseUrl:'https://vqtrpvtedhhekdrmktgq.supabase.co',supabaseKey:'sb_publishable_Ywa22K1DwZfDHMDwXDYU6A_dRvRUHjo',facebook:'https://www.facebook.com/kazerguzmann',startHour:10,endHour:23,baseRate:700,additionalPlayerRate:200,maxPlayers:12};
-  // Set enabled to false to remove both the homepage ad and booking checkbox.
-  const PROMO={enabled:true,rate:500};
+  // Promo applies only through the last eligible session day, Manila time.
+  const PROMO={rate:500, endsOn:'2026-12-31'};
+  const promoEnd=Date.parse(PROMO.endsOn+'T23:59:59.999+08:00');
+  function promoActive(){
+    return Date.now()<=promoEnd && (!dateInput.value || dateInput.value<=PROMO.endsOn);
+  }
   const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
   const pad=n=>String(n).padStart(2,'0');
   const keyDate=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -40,9 +44,19 @@
     if(!dateInput.value)dateInput.value=keyDate(today);
   }
 
-  function promoApplied(){return PROMO.enabled && $('#promoCheck')?.checked===true}
+  function promoApplied(){return promoActive() && $('#promoCheck')?.checked===true}
   function promoDiscount(){return promoApplied()?(CONFIG.baseRate-PROMO.rate)*durationHours():0}
-  function syncPromo(){const box=$('#bookingPromo'),check=$('#promoCheck'),ad=$('#promoHeroLink');if(ad)ad.hidden=!PROMO.enabled;if(!box||!check)return;box.hidden=!PROMO.enabled;if(!PROMO.enabled)check.checked=false;box.classList.toggle('is-applied',promoApplied())}
+  function syncPromo(){
+    const active=promoActive();
+    const box=$('#bookingPromo'),check=$('#promoCheck'),ad=$('#promoHeroLink');
+    if(ad)ad.hidden=!active;
+    if(box)box.hidden=!active;
+    if(check){
+      check.disabled=!active;
+      if(!active)check.checked=false;
+    }
+    box?.classList.toggle('is-applied',promoApplied());
+  }
   function rateFor(count){
     const n=Math.max(1,Math.min(CONFIG.maxPlayers,Number(count)||1));
     return (promoApplied()?PROMO.rate:CONFIG.baseRate)+((n-1)*CONFIG.additionalPlayerRate);
@@ -468,6 +482,8 @@ Please confirm if this schedule is available. Thank you!`;
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshWhenVisible()});
     setInterval(()=>{if(!document.hidden&&Date.now()-lastAvailabilityRefresh>=30000)loadAvailability({preserveSelection:true,quiet:true})},30000);
 
+    const remaining=promoEnd+1-Date.now();
+    if(remaining>0 && remaining<=2147483647)setTimeout(updateSummary,remaining);
     loadAvailability();updateSummary();
   }
 
